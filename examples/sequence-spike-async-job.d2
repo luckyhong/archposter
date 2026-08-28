@@ -1,0 +1,40 @@
+# Hand-authored spike — see sequence-spike-login.d2 for why this isn't generated from a
+# profile yet. This second scenario checks async/fire-and-forget + a later out-of-band
+# return, a harder case than the mostly-synchronous login flow.
+
+shape: sequence_diagram
+
+title: {
+  label: "Async Report Export — Sequence"
+  near: top-center
+  style.font-size: 28
+  style.bold: true
+}
+
+client: "Client"
+api: "Export API"
+queue: "Job Queue"
+worker: "Export Worker"
+storage: "Object Storage"
+
+client -> api: "POST /exports {report_id}"
+api -> queue: "enqueue export job" {
+  style.stroke-dash: 4
+}
+api -> client: "202 Accepted {job_id}"
+
+queue -> worker: "deliver job" {
+  style.stroke-dash: 4
+}
+worker -> worker: "render report"
+worker -> storage: "PUT /exports/{job_id}.pdf"
+storage -> worker: "200 OK"
+worker -> queue: "publish job.completed" {
+  style.stroke-dash: 4
+}
+
+client -> api: "GET /exports/{job_id}"
+api -> queue: "read job status" {
+  style.stroke-dash: 4
+}
+api -> client: "200 OK {status: done, download_url}"

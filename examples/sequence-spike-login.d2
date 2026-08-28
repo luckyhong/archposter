@@ -1,0 +1,31 @@
+# Hand-authored spike, not generated from a profile — archatlas has no ordered-call-
+# sequence data yet (a `scenarios[]` concept would be separate, larger work). This is
+# purely a rendering-quality check: does D2's native sequence_diagram shape clear the
+# same "looks like a professional team made it" bar as the fixed architecture diagrams?
+
+shape: sequence_diagram
+
+title: {
+  label: "Login — Sequence"
+  near: top-center
+  style.font-size: 28
+  style.bold: true
+}
+
+user: "User"
+app: "Mobile App"
+auth: "Auth Service"
+db: "User Database"
+
+user -> app: "tap Sign In"
+app -> auth: "POST /login {email, password}"
+auth -> db: "SELECT user WHERE email = ?"
+db -> auth: "user row (password_hash)"
+auth -> auth: "verify password hash"
+auth -> app: "200 OK {access_token, refresh_token}"
+app -> app: "store tokens in keychain"
+app -> user: "navigate to home screen"
+
+auth -> db: "UPDATE last_login_at" {
+  style.stroke-dash: 4
+}

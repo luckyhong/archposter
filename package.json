@@ -1,0 +1,23 @@
+{
+  "name": "archposter",
+  "version": "0.1.0",
+  "description": "Renders an archatlas project-profile.json into one polished, detailed, static architecture diagram (D2), independent of archify's schema and visual style.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "archposter": "bin/archposter.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "architecture",
+    "claude-skill",
+    "codebase-analysis",
+    "diagram",
+    "d2"
+  ]
+}

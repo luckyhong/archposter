@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "sample-ios-app",
+    "root": ".",
+    "platforms": [
+      {
+        "kind": "ios",
+        "tech_stack": ["xcode", "cocoapods"],
+        "evidence": [
+          { "path": "App/App.xcworkspace/", "reason": "manifest signal: xcode" },
+          { "path": "App/Podfile", "reason": "manifest signal: cocoapods" }
+        ]
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "app",
+      "name": "App Entry & Composition",
+      "kind": "business",
+      "layer": "entrypoint",
+      "path": "App/Sources/App",
+      "description": "Swift app entry and global orchestration boundary; the app delegate only forwards system callbacks, an app coordinator owns startup/lifecycle/root navigation.",
+      "sources": [
+        { "path": "App/Sources/App/README.md", "line": 3, "reason": "AppDelegate defers to AppCoordinator" }
+      ]
+    },
+    {
+      "id": "router",
+      "name": "Router",
+      "kind": "infrastructure",
+      "layer": "foundation",
+      "path": "App/Sources/Foundation/Router",
+      "description": "Typed routing layer: route models, context, handlers, interceptors.",
+      "sources": [
+        { "path": "App/Sources/Foundation/Router/Router.swift", "line": 12, "reason": "class Router" }
+      ]
+    },
+    {
+      "id": "network",
+      "name": "Network & API Layer",
+      "kind": "infrastructure",
+      "layer": "foundation",
+      "path": "App/Sources/Foundation",
+      "description": "Transport (interceptors, error mapping) plus a typed API manager and route table — merged into one node at system-overview scale.",
+      "sources": [
+        { "path": "App/Sources/Foundation/Network/README.md", "line": 1, "reason": "network layer" },
+        { "path": "App/Sources/Foundation/API/README.md", "line": 1, "reason": "API manager + routes" }
+      ]
+    },
+    {
+      "id": "features",
+      "name": "Features (Swift)",
+      "kind": "business",
+      "layer": "features",
+      "path": "App/Sources/Features",
+      "description": "Migration-era Swift business root: a dozen feature domains (catalog, payments, messaging, onboarding, ...). Four representative domains are broken out below; the rest exist but aren't individually profiled at this trial's scope.",
+      "sources": [
+        { "path": "App/Sources/Features/README.md", "line": 5, "reason": "migration-era Swift business root" }
+      ]
+    },
+    {
+      "id": "featuresOrder",
+      "name": "Orders",
+      "kind": "business",
+      "parent": "features",
+      "layer": "domain",
+      "path": "App/Sources/Features/Orders",
+      "description": "Cart, checkout, and payment flow — Data/Domain/Presentation split within the domain.",
+      "sources": [
+        { "path": "App/Sources/Features/Orders/Data/Repository/DefaultOrderRepository.swift", "line": 1, "reason": "order repository" }
+      ]
+    },
+    {
+      "id": "featuresCourse",
+      "name": "Course",
+      "kind": "business",
+      "parent": "features",
+      "layer": "domain",
+      "path": "App/Sources/Features/Course",
+      "description": "Course catalog, detail pages, and enrollment.",
+      "sources": [
+        { "path": "App/Sources/Features/Course/Presentation/View/CourseDetailView.swift", "line": 1, "reason": "course detail view" }
+      ]
+    },
+    {
+      "id": "featuresChat",
+      "name": "Chat",
+      "kind": "business",
+      "parent": "features",
+      "layer": "domain",
+      "path": "App/Sources/Features/Chat",
+      "description": "In-app AI chat: message thread, streaming responses, chat-scoped API calls.",
+      "sources": [
+        { "path": "App/Sources/Features/Chat/API/ChatApiManager.swift", "line": 1, "reason": "chat API manager" }
+      ]
+    },
+    {
+      "id": "featuresStudy",
+      "name": "Study",
+      "kind": "business",
+      "parent": "features",
+      "layer": "domain",
+      "path": "App/Sources/Features/Study",
+      "description": "Study plan tracking and progress sync.",
+      "sources": [
+        { "path": "App/Sources/Features/Study/Data/Repository/DefaultStudyPlanRepository.swift", "line": 1, "reason": "study plan repository" }
+      ]
+    },
+    {
+      "id": "designSystem",
+      "name": "Design System",
+      "kind": "shared",
+      "layer": "core",
+      "path": "App/Sources/Core/DesignSystem",
+      "description": "Theme, style tokens, shared UI components used across business modules.",
+      "sources": [
+        { "path": "App/Sources/Core/DesignSystem/README.md", "line": 1, "reason": "design tokens and shared components" }
+      ]
+    },
+    {
+      "id": "services",
+      "name": "Shared Services",
+      "kind": "shared",
+      "layer": "core",
+      "path": "App/Sources/Core/Services",
+      "description": "Reusable cross-business services (auth, user session, app config, ...), sub-organized by service.",
+      "sources": [
+        { "path": "App/Sources/Core/Services/DevicePermissionServices.swift", "line": 1, "reason": "one of the sub-services (auth, session, config, ...)" }
+      ]
+    },
+    {
+      "id": "featureSupport",
+      "name": "Feature Support",
+      "kind": "infrastructure",
+      "layer": "core",
+      "path": "App/Sources/Core/FeatureSupport",
+      "description": "Cross-module feature-flag facade and architecture base; exposes flags to Objective-C via a thin bridge.",
+      "sources": [
+        { "path": "App/Sources/Core/FeatureSupport/FeatureFlags/FeatureFlagObjCBridge.swift", "line": 13, "reason": "class FeatureFlagObjCBridge: NSObject" }
+      ]
+    },
+    {
+      "id": "legacyBridge",
+      "name": "Legacy Integration / ObjC Bridge",
+      "kind": "infrastructure",
+      "layer": "bridge",
+      "path": "App/Sources/LegacyIntegration",
+      "description": "The one sanctioned Swift/Objective-C compatibility boundary; per-feature ObjC-facing facades over new Swift business logic.",
+      "sources": [
+        { "path": "App/Sources/LegacyIntegration/README.md", "line": 3, "reason": "only compatibility zone between Swift and legacy Objective-C" }
+      ]
+    },
+    {
+      "id": "legacyProfile",
+      "name": "Profile (Legacy, Objective-C)",
+      "kind": "business",
+      "layer": "legacy-features",
+      "path": "App/Profile",
+      "description": "Legacy Objective-C \"Profile\" business directory, one of the two remaining un-migrated top-level OC business areas.",
+      "sources": [
+        { "path": "App/Profile/ProfileViewController.m", "line": 1, "reason": "root profile view controller" }
+      ]
+    },
+    {
+      "id": "legacyHome",
+      "name": "Home (Legacy, Objective-C)",
+      "kind": "business",
+      "layer": "legacy-features",
+      "path": "App/Home",
+      "description": "Legacy Objective-C \"Home\" business directory, the other remaining un-migrated top-level OC business area.",
+      "sources": [
+        { "path": "App/Home/InterestTagViewController.m", "line": 1, "reason": "home interest-tag view controller" }
+      ]
+    },
+    {
+      "id": "legacyManager",
+      "name": "Manager (Legacy Services)",
+      "kind": "infrastructure",
+      "layer": "legacy-infra",
+      "path": "App/Manager",
+      "description": "Legacy top-level Objective-C service utilities (data manager, upload, unread-message manager, share tool) not yet migrated into Core/Services.",
+      "sources": [
+        { "path": "App/Manager/DataManager.h", "line": 1, "reason": "legacy data manager" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "app",
+      "to": "router",
+      "kind": "calls",
+      "label": "setup routing",
+      "evidence": [
+        { "path": "App/Sources/App/CompositionRoot/AppCompositionRoot.swift", "line": 26, "reason": "RouterSetup.setup()" }
+      ]
+    },
+    {
+      "from": "app",
+      "to": "features",
+      "kind": "calls",
+      "label": "register routes",
+      "evidence": [
+        { "path": "App/Sources/App/Navigation/RouterSetup.swift", "line": 17, "reason": "FeatureRouteRegistry.registerRoutes()" }
+      ]
+    },
+    {
+      "from": "featuresChat",
+      "to": "network",
+      "kind": "calls",
+      "label": "requests",
+      "evidence": [
+        { "path": "App/Sources/Features/Chat/API/ChatApiManager.swift", "line": 79, "reason": "NetworkManager.shared.requestPOST" }
+      ]
+    },
+    {
+      "from": "featuresOrder",
+      "to": "network",
+      "kind": "calls",
+      "label": "requests",
+      "evidence": [
+        { "path": "App/Sources/Features/Orders/Data/Repository/DefaultOrderRepository.swift", "line": 55, "reason": "APIManager.shared.request" }
+      ]
+    },
+    {
+      "from": "featuresStudy",
+      "to": "network",
+      "kind": "calls",
+      "label": "sync",
+      "evidence": [
+        { "path": "App/Sources/Features/Study/Data/Repository/DefaultStudyPlanRepository.swift", "line": 42, "reason": "APIManager.shared.request" }
+      ]
+    },
+    {
+      "from": "featuresOrder",
+      "to": "designSystem",
+      "kind": "imports",
+      "label": "UI tokens",
+      "evidence": [
+        { "path": "App/Sources/Features/Orders/Presentation/View/OrderContentView.swift", "line": 161, "reason": "Fonts.body(size:)" }
+      ]
+    },
+    {
+      "from": "featuresOrder",
+      "to": "services",
+      "kind": "calls",
+      "label": "session",
+      "evidence": [
+        { "path": "App/Sources/Features/Orders/Presentation/ViewModel/CashierViewModel.swift", "line": 36, "reason": "UserSession.shared.currentProfile" }
+      ]
+    },
+    {
+      "from": "featuresOrder",
+      "to": "featuresCourse",
+      "kind": "calls",
+      "label": "upsell after purchase",
+      "evidence": [
+        { "path": "App/Sources/Features/Orders/Presentation/ViewModel/CashierViewModel.swift", "line": 88, "reason": "CourseRecommendationBuilder.build(after: order)" }
+      ]
+    },
+    {
+      "from": "legacyProfile",
+      "to": "featureSupport",
+      "kind": "calls",
+      "label": "feature flags",
+      "evidence": [
+        { "path": "App/Profile/ProfileViewController.m", "line": 154, "reason": "[FeatureFlagObjCBridge isScanEnabled]" }
+      ]
+    },
+    {
+      "from": "legacyProfile",
+      "to": "legacyManager",
+      "kind": "imports",
+      "evidence": [
+        { "path": "App/Profile/ProfileViewController.m", "line": 38, "reason": "#import \"DataManager.h\"" }
+      ]
+    },
+    {
+      "from": "legacyProfile",
+      "to": "legacyBridge",
+      "kind": "calls",
+      "label": "order facade",
+      "evidence": [
+        { "path": "App/Profile/Recharge/RechargeListViewController.m", "line": 98, "reason": "[OrderManagementObjCFacade shared] fetchFlowAccountList" }
+      ]
+    },
+    {
+      "from": "legacyHome",
+      "to": "legacyBridge",
+      "kind": "calls",
+      "label": "interest-tag facade",
+      "evidence": [
+        { "path": "App/Home/InterestTagViewController.m", "line": 113, "reason": "[HomeInterestTagsObjCFacade shared] fetchInterestTags" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "archatlas",
+    "root": ".",
+    "repository": {
+      "url": "https://github.com/luckyhong/archatlas",
+      "revision": "a9ccc93c195196eeef3e73237d8c6fcff0aa0c4d"
+    },
+    "summary": "ArchAtlas is a Claude Code skill that turns a real repository into an evidence-grounded project-profile.json — every module and relationship cited to a real file and line — then hands that profile to the companion archify skill for polished diagram rendering. This profile documents ArchAtlas analyzing its own repository: the SKILL.md-driven staged workflow, the deterministic platform detector, and the mapper that translates the profile into archify's diagram schema.",
+    "platforms": [
+      {
+        "kind": "backend",
+        "tech_stack": ["node"],
+        "evidence": [{ "path": "package.json", "reason": "manifest signal: node" }]
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "skillWorkflow",
+      "name": "SKILL.md Staged Workflow",
+      "kind": "business",
+      "layer": "entrypoint",
+      "path": "SKILL.md",
+      "description": "Agent-facing instructions for the staged analyze -> author -> validate -> map -> render workflow.",
+      "sources": [
+        { "path": "SKILL.md", "line": 1, "reason": "skill entry point and staged workflow definition" }
+      ]
+    },
+    {
+      "id": "cli",
+      "name": "ArchAtlas CLI",
+      "kind": "business",
+      "layer": "entrypoint",
+      "path": "bin/archatlas.mjs",
+      "description": "doctor/analyze/validate/map subcommands invoked by the agent or directly by a developer.",
+      "sources": [
+        { "path": "bin/archatlas.mjs", "line": 1, "reason": "command dispatch and subcommand handlers" }
+      ]
+    },
+    {
+      "id": "platformDetector",
+      "name": "Platform Detector",
+      "kind": "infrastructure",
+      "layer": "analysis",
+      "path": "analyzers/detect-platform.mjs",
+      "description": "Deterministic manifest-file scan that identifies which platforms a repository contains.",
+      "sources": [
+        { "path": "analyzers/detect-platform.mjs", "line": 1, "reason": "SIGNALS table and directory walk" }
+      ]
+    },
+    {
+      "id": "mapper",
+      "name": "Profile-to-Architecture Mapper",
+      "kind": "business",
+      "layer": "mapping",
+      "path": "mappers/to-architecture.mjs",
+      "description": "Translates a validated project-profile.json into archify's architecture diagram schema.",
+      "sources": [
+        { "path": "mappers/to-architecture.mjs", "line": 1, "reason": "profileToArchitecture()" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "skillWorkflow",
+      "to": "cli",
+      "kind": "calls",
+      "label": "run analyze",
+      "evidence": [
+        { "path": "SKILL.md", "reason": "Stage 1 instructs running node bin/archatlas.mjs analyze" }
+      ]
+    },
+    {
+      "from": "cli",
+      "to": "platformDetector",
+      "kind": "imports",
+      "evidence": [
+        { "path": "bin/archatlas.mjs", "line": 5, "reason": "import { detectPlatforms } from ../analyzers/detect-platform.mjs" }
+      ]
+    },
+    {
+      "from": "cli",
+      "to": "mapper",
+      "kind": "imports",
+      "evidence": [
+        { "path": "bin/archatlas.mjs", "line": 6, "reason": "import { profileToArchitecture } from ../mappers/to-architecture.mjs" }
+      ]
+    },
+    {
+      "from": "skillWorkflow",
+      "to": "mapper",
+      "kind": "calls",
+      "label": "run map",
+      "evidence": [
+        { "path": "SKILL.md", "reason": "Stage 6 instructs mapping the validated profile before handing off to archify" }
+      ]
+    }
+  ]
+}
